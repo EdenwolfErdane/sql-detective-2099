@@ -1,0 +1,78 @@
+/* ===== blocks.css — блочный SQL-композер =====
+   Палитра токенов + зона сборки. #blocks-wrap показывается,
+   когда дело не в режиме эксперта и не головоломка. */
+
+#blocks-wrap{display:none;flex-direction:column;gap:8px;padding:8px 4px 4px;
+  border-bottom:1px solid var(--line)}
+#blocks-wrap.show{display:flex}
+#editor.hidden{display:none}
+
+/* —— зона сборки —— */
+#blocks-zone{min-height:48px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;
+  padding:8px 10px;background:var(--panel2);border:1px dashed var(--line2);border-radius:6px;
+  font-family:var(--mono);font-size:13px;line-height:1.4}
+.blk-empty{color:var(--ink-mute);font-style:italic;font-size:12px}
+
+.tk{display:inline-block;padding:2px 7px;border-radius:3px;cursor:pointer;
+  font-family:var(--mono);font-size:13px;line-height:1.5;white-space:nowrap;
+  border:1px solid transparent;transition:background .12s, transform .08s}
+.tk:hover{transform:translateY(-1px)}
+.tk:active{transform:translateY(0)}
+.tk-kw    {background:rgba(0,255,156,.12);color:var(--acc);border-color:rgba(0,255,156,.3)}
+.tk-fn    {background:rgba(25,211,255,.12);color:var(--acc2);border-color:rgba(25,211,255,.3)}
+.tk-table {background:rgba(255,180,59,.12);color:var(--warn);border-color:rgba(255,180,59,.3)}
+.tk-col   {background:rgba(207,233,255,.08);color:var(--ink);border-color:rgba(207,233,255,.2)}
+.tk-alias {background:rgba(255,95,162,.12);color:var(--hot);border-color:rgba(255,95,162,.3)}
+.tk-lit   {background:rgba(255,77,109,.1);color:#ff8aa3;border-color:rgba(255,77,109,.25)}
+.tk-num   {background:rgba(124,147,184,.12);color:var(--ink-dim);border-color:rgba(124,147,184,.3)}
+.tk-op    {background:rgba(255,180,59,.15);color:var(--warn);border-color:rgba(255,180,59,.3)}
+.tk-punct {background:rgba(255,255,255,.06);color:var(--ink-dim);border-color:rgba(255,255,255,.15)}
+
+/* —— инструменты —— */
+.blocks-tools{display:flex;align-items:center;gap:6px}
+.blocks-tools .spacer{flex:1}
+.blk-btn{font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  padding:4px 8px;border:1px solid var(--line2);border-radius:4px;color:var(--ink-dim);
+  background:var(--panel);cursor:pointer;transition:color .12s,border-color .12s}
+.blk-btn:hover{color:var(--acc);border-color:var(--acc)}
+.blk-btn.expert{color:var(--acc2);border-color:rgba(25,211,255,.3)}
+.blk-btn.expert:hover{color:var(--acc);border-color:var(--acc)}
+
+/* —— палитра —— */
+.blk-group{margin-top:4px}
+.blk-gtitle{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-mute);margin-bottom:3px}
+.blk-row{display:flex;flex-wrap:wrap;gap:4px}
+.blk{font-family:var(--mono);font-size:12px;line-height:1.4;
+  padding:3px 7px;border-radius:3px;cursor:pointer;white-space:nowrap;
+  background:var(--panel2);border:1px solid var(--line2);color:var(--ink);
+  transition:background .12s, transform .08s, border-color .12s}
+.blk:hover{transform:translateY(-1px)}
+.blk:active{transform:translateY(0)}
+.blk-kw    {color:var(--acc);border-color:rgba(0,255,156,.25);background:rgba(0,255,156,.06)}
+.blk-kw:hover{background:rgba(0,255,156,.16)}
+.blk-fn    {color:var(--acc2);border-color:rgba(25,211,255,.25);background:rgba(25,211,255,.06)}
+.blk-fn:hover{background:rgba(25,211,255,.16)}
+.blk-table {color:var(--warn);border-color:rgba(255,180,59,.25);background:rgba(255,180,59,.06)}
+.blk-table:hover{background:rgba(255,180,59,.16)}
+.blk-col   {color:var(--ink);border-color:rgba(207,233,255,.18)}
+.blk-col:hover{background:rgba(207,233,255,.1)}
+.blk-alias {color:var(--hot);border-color:rgba(255,95,162,.25);background:rgba(255,95,162,.06)}
+.blk-alias:hover{background:rgba(255,95,162,.16)}
+.blk-lit   {color:#ff8aa3;border-color:rgba(255,77,109,.22);background:rgba(255,77,109,.06)}
+.blk-lit:hover{background:rgba(255,77,109,.16)}
+.blk-num   {color:var(--ink-dim);border-color:rgba(124,147,184,.25)}
+.blk-num:hover{background:rgba(124,147,184,.14)}
+.blk-op    {color:var(--warn);border-color:rgba(255,180,59,.25);background:rgba(255,180,59,.06)}
+.blk-op:hover{background:rgba(255,180,59,.16)}
+.blk-punct {color:var(--ink-dim);border-color:rgba(255,255,255,.12)}
+.blk-punct:hover{background:rgba(255,255,255,.08)}
+
+/* —— адаптив —— */
+@media (max-width:640px){
+  #blocks-wrap{padding:6px 2px}
+  #blocks-zone{font-size:12px;padding:6px 8px}
+  .blk,.tk{font-size:11px;padding:2px 5px}
+  .blk-gtitle{font-size:8px}
+  .blocks-tools{flex-wrap:wrap}
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO://QUERY — Учебник SQL</title>
+<link rel="stylesheet" href="styles/base.css">
+<style>
+  body{overflow:auto}
+  .page{max-width:780px;margin:0 auto;padding:32px 20px 80px;position:relative;z-index:5}
+  .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .page-head .logo{font-family:var(--mono);font-weight:700;letter-spacing:.04em;
+    color:var(--ink);font-size:18px}
+  .page-head .logo .slash{color:var(--acc)}
+  .page-head a{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--acc2);text-decoration:none;border:1px solid var(--line2);padding:6px 12px;border-radius:6px}
+  .page-head a:hover{color:var(--acc);border-color:var(--acc)}
+  h1{font-family:var(--mono);font-size:clamp(22px,4vw,30px);color:var(--acc);
+    text-shadow:var(--glow);margin-bottom:4px}
+  .page-sub{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-dim);margin-bottom:24px}
+  #tut-content{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:24px 26px;color:var(--ink);line-height:1.7;font-size:15px}
+  #tut-content h3{margin:18px 0 8px}
+  #tut-content p{margin-bottom:12px}
+  #tut-content code{font-family:var(--mono);font-size:13px;color:var(--acc2);
+    background:rgba(0,0,0,.25);padding:2px 7px;border-radius:3px;
+    display:inline-block;white-space:pre-wrap;word-break:break-word;max-width:100%}
+  .tut-note{margin-top:24px;padding:14px 16px;border-left:2px solid var(--warn);
+    background:rgba(255,180,59,.06);border-radius:0 6px 6px 0;font-size:13px;color:var(--ink-dim)}
+  @media (max-width:560px){.page{padding:20px 14px 60px}#tut-content{padding:18px 16px}}
+</style>
+</head>
+<body>
+<div id="scanlines"></div>
+<div id="vignette"></div>
+<div id="brightness"></div>
+
+<div class="page">
+  <div class="page-head">
+    <div class="logo">ECHO<span class="slash">://</span>QUERY</div>
+    <a href="index.html">← На главную</a>
+  </div>
+  <h1>Учебник SQL</h1>
+  <div class="page-sub">Полевой справочник оператора · 2099</div>
+  <div id="tut-content"></div>
+  <div class="tut-note">Все запросы из учебника работают в основном терминале игры. Пишите настоящий SQL — движок выполняет его прямо в браузере, без сервера.</div>
+</div>
+
+<script src="scripts/state.js"></script>
+<script src="scripts/data/endings.js"></script>
+<script>
+  (function(){
+    // применить сохранённые тему/язык/яркость
+    load();
+    document.documentElement.setAttribute('data-theme', State.theme||'dark');
+    var br = (typeof State.brightness==='number')?State.brightness:100;
+    var bEl = document.getElementById('brightness');
+    if(bEl) bEl.style.opacity = ((100-br)/100)*0.85;
+    // контент учебника
+    document.getElementById('tut-content').innerHTML = TUTORIAL;
+  })();
+</script>
+</body>
+</html>

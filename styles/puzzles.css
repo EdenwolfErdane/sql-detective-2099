@@ -1,0 +1,75 @@
+/* ===== puzzles UI =====
+   Головоломки (cipher / logic / sequence) монтируются в правую панель
+   вместо SQL-терминала. #sql получает класс .hidden, #puzzle-panel — .show. */
+
+#puzzle-panel{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:auto;
+  padding:14px 16px;flex-direction:column;gap:14px}
+#puzzle-panel.show{display:flex}
+#sql.hidden{display:none}
+
+.pz-head{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;
+  border-bottom:1px solid var(--line);margin-bottom:2px}
+.pz-tag{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--acc2)}
+.pz-title{font-family:var(--mono);font-size:16px;color:var(--ink);letter-spacing:.02em}
+
+.pz-section-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-mute);margin-top:6px}
+
+/* —— cipher —— */
+.pz-cipher-enc{font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--hot);
+  background:rgba(255,95,162,.06);border:1px solid rgba(255,95,162,.25);border-radius:6px;
+  padding:10px 12px;word-break:break-word}
+.pz-cipher-dec{font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--acc);
+  background:rgba(0,255,156,.05);border:1px solid rgba(0,255,156,.25);border-radius:6px;
+  padding:10px 12px;word-break:break-word;min-height:48px}
+
+.pz-slider-row{display:flex;align-items:center;gap:10px}
+.pz-slider-row input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;
+  background:var(--line2);border-radius:2px;outline:none}
+.pz-slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:16px;height:16px;border-radius:50%;background:var(--acc);box-shadow:var(--glow);cursor:pointer}
+.pz-slider-row input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;
+  background:var(--acc);box-shadow:var(--glow);cursor:pointer}
+
+/* —— input rows (cipher / sequence / logic submit) —— */
+.pz-input-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pz-input-row label{font-family:var(--mono);font-size:12px;color:var(--ink-dim);white-space:nowrap}
+.pz-input-row input[type=number],.pz-input-row input[type=text]{
+  font-family:var(--mono);font-size:14px;color:var(--ink);
+  background:var(--panel2);border:1px solid var(--line2);border-radius:5px;
+  padding:8px 10px;width:96px;min-width:0}
+.pz-input-row input:focus{border-color:var(--acc);box-shadow:0 0 0 1px rgba(0,255,156,.25)}
+
+.pz-clue{font-size:12px;color:var(--ink-dim);line-height:1.6;
+  border-left:2px solid var(--acc2);padding:8px 12px;background:rgba(25,211,255,.05);
+  border-radius:0 4px 4px 0}
+
+/* —— logic grid —— */
+.pz-logic-grid{display:flex;flex-direction:column;gap:8px}
+.pz-logic-row{display:flex;align-items:center;gap:10px;
+  padding:8px 10px;background:var(--panel2);border:1px solid var(--line2);border-radius:5px}
+.pz-logic-name{flex:1;font-family:var(--mono);font-size:13px;color:var(--ink)}
+.pz-logic-sel{font-family:var(--mono);font-size:13px;color:var(--ink);
+  background:var(--panel);border:1px solid var(--line2);border-radius:4px;
+  padding:6px 8px;min-width:96px}
+.pz-logic-sel:focus{border-color:var(--acc);outline:none}
+
+/* —— sequence —— */
+.pz-seq-row{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.pz-seq-cell{flex:0 0 auto;min-width:48px;text-align:center;
+  font-family:var(--mono);font-size:18px;font-weight:700;color:var(--acc);
+  background:rgba(0,255,156,.06);border:1px solid rgba(0,255,156,.2);border-radius:5px;
+  padding:10px 8px}
+.pz-seq-cell.q{color:var(--warn);background:rgba(255,180,59,.06);border-color:rgba(255,180,59,.25);
+  animation:pulse 2s infinite}
+
+/* —— responsive —— */
+@media (max-width:640px){
+  #puzzle-panel{padding:10px 12px;gap:10px}
+  .pz-cipher-enc,.pz-cipher-dec{font-size:12px}
+  .pz-input-row{gap:8px}
+  .pz-input-row input[type=number]{width:72px}
+  .pz-logic-sel{min-width:80px}
+  .pz-seq-cell{min-width:40px;font-size:16px;padding:8px 6px}
+}

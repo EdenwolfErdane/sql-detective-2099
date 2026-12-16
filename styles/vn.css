@@ -1,0 +1,553 @@
+/* ===== vn.css v2 — Ren'Py VN: читаемые интерьеры + кинетографические вступления ===== */
+
+/* ============================================================
+   СЦЕНА — многослойный интерьер
+   Слои: .sc-base (градиент) · .sc-props (реквизит-силуэты) · canvas#vn-particles · .sc-fx (sweep/scan/vignette)
+   ============================================================ */
+#vn-stage{position:absolute;inset:0;z-index:20;display:none;overflow:hidden;background:#04060c}
+#vn-stage.show{display:block}
+
+#vn-scene{position:absolute;inset:0;z-index:0}
+#vn-scene > *{position:absolute;inset:0}
+.vn-scene{opacity:1}
+.vn-scene.dissolve{animation:vnDissolve .9s cubic-bezier(.2,.7,.2,1)}
+@keyframes vnDissolve{from{opacity:0;filter:blur(14px) brightness(1.4)}to{opacity:1;filter:blur(0) brightness(1)}}
+
+/* базовый градиент — общий */
+.sc-base{background:linear-gradient(180deg,#080b16,#04060c 70%)}
+/* «пол» с перспективой */
+.sc-base::after{content:'';position:absolute;left:-12%;right:-12%;bottom:0;height:42%;
+  background:linear-gradient(180deg,transparent,rgba(2,4,10,.96));
+  transform:perspective(620px) rotateX(26deg);transform-origin:bottom center;
+  border-top:1px solid rgba(120,160,220,.07)}
+
+/* реквизит-слой: 3 универсальных слота */
+.sc-props{pointer-events:none}
+.prop{position:absolute;opacity:.92}
+
+/* FX: винетка + scanlines + бризинг */
+.sc-fx{pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,transparent 30%,rgba(2,4,10,.55) 78%,rgba(0,0,0,.85) 100%);
+  animation:vnVig 7s ease-in-out infinite}
+@keyframes vnVig{0%,100%{opacity:.85}50%{opacity:1}}
+.sc-fx::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(255,255,255,.012) 2px,rgba(255,255,255,.012) 3px)}
+
+/* light sweep — проезжает по сцене */
+.sc-sweep{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0}
+.sc-sweep.go{animation:vnSweep 1.4s ease-out}
+.sc-sweep::before{content:'';position:absolute;top:-20%;bottom:-20%;left:-30%;width:22%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),rgba(180,220,255,.12),rgba(255,255,255,.06),transparent);
+  transform:skewX(-12deg);filter:blur(6px)}
+@keyframes vnSweep{0%{opacity:0;transform:translateX(-20%)}15%{opacity:1}100%{opacity:0;transform:translateX(560%)}}
+
+#vn-particles{position:absolute;inset:0;pointer-events:none}
+
+/* ============================================================
+   ИНТЕРЬЕРЫ ПО СЦЕНАМ
+   ============================================================ */
+
+/* —— ARCHIVE: стеллажи сервер-стоек по бокам, центральный проход —— */
+.scene-archive .sc-base{background:
+  radial-gradient(ellipse at 50% 38%,rgba(255,180,59,.07),transparent 55%),
+  linear-gradient(180deg,#0a0805,#05070f 72%)}
+.scene-archive .sc-base::after{border-top-color:rgba(255,180,59,.05)}
+.scene-archive .prop-a{left:-2%;top:8%;bottom:0;width:34%;
+  background:
+    repeating-linear-gradient(90deg,#0c0a06 0,#0c0a06 38px,#1a1408 38px,#1a1408 40px),
+    linear-gradient(180deg,#0a0805,#050402);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.8);clip-path:polygon(0 0,100% 6%,100% 100%,0 100%)}
+.scene-archive .prop-b{right:-2%;top:8%;bottom:0;width:34%;
+  background:
+    repeating-linear-gradient(90deg,#0c0a06 0,#0c0a06 38px,#1a1408 38px,#1a1408 40px),
+    linear-gradient(180deg,#0a0805,#050402);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.8);clip-path:polygon(0 6%,100% 0,100% 100%,0 100%)}
+.scene-archive .prop-a::before,.scene-archive .prop-b::before{content:'';position:absolute;inset:6% 4px 30% 4px;
+  background:radial-gradient(circle,rgba(255,180,59,.85) .7px,transparent 1.3px);
+  background-size:10px 16px;animation:vnLedBlink 3.2s infinite}
+.scene-archive .prop-c{left:50%;top:0;bottom:0;width:14%;margin-left:-7%;
+  background:linear-gradient(90deg,transparent,rgba(255,180,59,.06) 30%,rgba(255,180,59,.10) 50%,rgba(255,180,59,.06) 70%,transparent)}
+@keyframes vnLedBlink{0%,100%{opacity:.5}50%{opacity:.95}73%{opacity:.2}}
+
+/* —— OFFICE: окно с городом, стол, потолочная полоса —— */
+.scene-office .sc-base{background:
+  radial-gradient(ellipse at 50% 30%,rgba(255,180,59,.10),transparent 60%),
+  linear-gradient(180deg,#0c0a08,#05070f 75%)}
+.scene-office .prop-a{left:50%;top:4%;width:62%;height:48%;margin-left:-31%;
+  background:
+    radial-gradient(circle at 18% 30%,rgba(255,210,120,.7) 1px,transparent 1.5px),
+    radial-gradient(circle at 62% 22%,rgba(255,180,90,.6) 1px,transparent 1.5px),
+    radial-gradient(circle at 80% 50%,rgba(255,200,100,.5) 1px,transparent 1.5px),
+    radial-gradient(circle at 35% 62%,rgba(255,190,90,.55) 1px,transparent 1.5px),
+    radial-gradient(circle at 88% 28%,rgba(255,170,80,.5) 1px,transparent 1.5px),
+    linear-gradient(180deg,#0a0a14 30%,#08060a);
+  border:2px solid rgba(255,180,59,.18);border-radius:2px;
+  box-shadow:inset 0 0 80px rgba(255,180,59,.08),0 0 60px rgba(255,180,59,.05)}
+.scene-office .prop-a::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 32%,rgba(40,30,10,.5) 32%,rgba(40,30,10,.5) 34%,transparent 34%,
+    transparent 64%,rgba(40,30,10,.5) 64%,rgba(40,30,10,.5) 66%,transparent 66%)}
+.scene-office .prop-b{left:50%;bottom:0;width:78%;height:30%;margin-left:-39%;
+  background:linear-gradient(180deg,#0c0a08,#040302);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+
+/* —— VAULT: ряды шкафов + круглая дверь-винт —— */
+.scene-vault .sc-base{background:
+  radial-gradient(ellipse at 50% 40%,rgba(124,147,184,.14),transparent 60%),
+  linear-gradient(180deg,#070b16,#05070f 72%)}
+.scene-vault .prop-a{left:0;top:14%;bottom:0;width:30%;
+  background:repeating-linear-gradient(90deg,#0a1020 0,#0a1020 46px,#162238 46px,#162238 48px);
+  clip-path:polygon(0 0,100% 8%,100% 100%,0 100%)}
+.scene-vault .prop-b{right:0;top:14%;bottom:0;width:30%;
+  background:repeating-linear-gradient(90deg,#162238 0,#162238 2px,#0a1020 2px,#0a1020 48px);
+  clip-path:polygon(0 8%,100% 0,100% 100%,0 100%)}
+.scene-vault .prop-c{left:50%;top:16%;width:34%;height:54%;margin-left:-17%;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(124,147,184,.12),rgba(40,60,100,.3),rgba(124,147,184,.12),rgba(40,60,100,.3),rgba(124,147,184,.12),rgba(40,60,100,.3),rgba(124,147,184,.12));
+  border:3px solid rgba(124,147,184,.18);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.7),0 0 50px rgba(124,147,184,.08)}
+.scene-vault .prop-c::after{content:'';position:absolute;inset:30%;border-radius:50%;
+  border:2px solid rgba(124,147,184,.2);background:rgba(10,16,32,.8)}
+
+/* —— LAB: цилиндры-танки, подвесные лампы, конус света —— */
+.scene-lab .sc-base{background:
+  radial-gradient(ellipse at 28% 34%,rgba(0,255,156,.12),transparent 52%),
+  radial-gradient(ellipse at 74% 60%,rgba(25,211,255,.10),transparent 55%),
+  linear-gradient(180deg,#04100c,#05070f 72%)}
+.scene-lab .prop-a{left:14%;top:22%;width:12%;height:50%;
+  border-radius:50% 50% 14% 14% / 22% 22% 6% 6%;
+  background:linear-gradient(180deg,rgba(0,255,156,.25),rgba(0,80,60,.4) 70%,rgba(0,30,20,.7));
+  border:1px solid rgba(0,255,156,.25);
+  box-shadow:inset 0 0 30px rgba(0,255,156,.2),0 0 40px rgba(0,255,156,.12);
+  animation:vnTankPulse 4.5s ease-in-out infinite}
+.scene-lab .prop-b{right:14%;top:22%;width:12%;height:50%;
+  border-radius:50% 50% 14% 14% / 22% 22% 6% 6%;
+  background:linear-gradient(180deg,rgba(25,211,255,.25),rgba(0,60,90,.4) 70%,rgba(0,20,30,.7));
+  border:1px solid rgba(25,211,255,.25);
+  box-shadow:inset 0 0 30px rgba(25,211,255,.2),0 0 40px rgba(25,211,255,.12);
+  animation:vnTankPulse 4.5s ease-in-out infinite .8s}
+.scene-lab .prop-c{left:50%;top:0;width:24%;height:38%;margin-left:-12%;
+  background:linear-gradient(180deg,rgba(0,255,156,.0),rgba(0,255,156,.08));
+  clip-path:polygon(42% 0,58% 0,80% 100%,20% 100%);filter:blur(2px)}
+@keyframes vnTankPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+
+/* —— SERVER: плотные стеллажи с LED-сетками, кабели —— */
+.scene-server .sc-base{background:
+  radial-gradient(ellipse at 50% 48%,rgba(0,255,156,.11),transparent 52%),
+  linear-gradient(180deg,#04100c,#05070f 75%)}
+.scene-server .prop-a{left:-2%;top:6%;bottom:0;width:38%;
+  background:
+    repeating-linear-gradient(90deg,#040c08 0,#040c08 44px,#0a1a12 44px,#0a1a12 46px),
+    linear-gradient(180deg,#06140e,#020806);
+  box-shadow:inset 0 0 50px rgba(0,0,0,.85);clip-path:polygon(0 0,100% 4%,100% 100%,0 100%)}
+.scene-server .prop-b{right:-2%;top:6%;bottom:0;width:38%;
+  background:
+    repeating-linear-gradient(90deg,#040c08 0,#040c08 44px,#0a1a12 44px,#0a1a12 46px),
+    linear-gradient(180deg,#06140e,#020806);
+  box-shadow:inset 0 0 50px rgba(0,0,0,.85);clip-path:polygon(0 4%,100% 0,100% 100%,0 100%)}
+.scene-server .prop-a::before,.scene-server .prop-b::before{content:'';position:absolute;inset:5% 6px 22% 6px;
+  background:
+    radial-gradient(circle,rgba(0,255,156,.9) .6px,transparent 1.2px),
+    radial-gradient(circle,rgba(25,211,255,.5) .5px,transparent 1px);
+  background-size:9px 12px,18px 24px;animation:vnLedBlink 2.4s infinite}
+.scene-server .prop-a::after,.scene-server .prop-b::after{content:'';position:absolute;left:0;right:0;bottom:14%;height:14%;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent 20px,rgba(255,180,59,.15) 20px,rgba(255,180,59,.15) 22px)}
+
+/* —— NETWORK: граф узлов с линиями + бегущие пакеты —— */
+.scene-network .sc-base{background:
+  radial-gradient(ellipse at 60% 36%,rgba(255,77,109,.13),transparent 56%),
+  linear-gradient(180deg,#0c0508,#05070f 76%)}
+.scene-network .prop-a{left:8%;top:12%;right:8%;bottom:18%;
+  background:
+    radial-gradient(circle at 12% 30%,rgba(255,77,109,.8) 2px,transparent 3px),
+    radial-gradient(circle at 78% 22%,rgba(255,77,109,.7) 2px,transparent 3px),
+    radial-gradient(circle at 45% 70%,rgba(255,120,140,.6) 2px,transparent 3px),
+    radial-gradient(circle at 88% 68%,rgba(255,77,109,.7) 2px,transparent 3px),
+    radial-gradient(circle at 30% 58%,rgba(255,160,180,.5) 1.5px,transparent 2.5px),
+    radial-gradient(circle at 62% 44%,rgba(255,100,130,.6) 2px,transparent 3px)}
+.scene-network .prop-b{left:8%;top:12%;right:8%;bottom:18%;
+  background:
+    linear-gradient(45deg,transparent 49.4%,rgba(255,77,109,.18) 49.6%,rgba(255,77,109,.18) 50.4%,transparent 50.6%),
+    linear-gradient(15deg,transparent 49.4%,rgba(255,77,109,.14) 49.6%,rgba(255,77,109,.14) 50.4%,transparent 50.6%);
+  background-size:340px 200px,260px 180px;background-position:0 0,40px 30px}
+.scene-network .prop-c{left:18%;top:24%;width:6px;height:6px;border-radius:50%;
+  background:rgba(255,220,225,.95);box-shadow:0 0 10px rgba(255,77,109,.9);
+  animation:vnPacket 3.4s linear infinite}
+@keyframes vnPacket{0%{left:12%;top:30%;opacity:0}10%{opacity:1}50%{left:78%;top:22%}90%{opacity:1}100%{left:78%;top:22%;opacity:0}}
+
+/* —— MEMORY: дрейфующие осколки стекла —— */
+.scene-memory .sc-base{background:
+  radial-gradient(ellipse at 50% 46%,rgba(25,211,255,.16),transparent 60%),
+  radial-gradient(ellipse at 50% 72%,rgba(255,95,162,.07),transparent 55%),
+  linear-gradient(180deg,#04080c,#05070f 72%)}
+.scene-memory .prop-a,.scene-memory .prop-b,.scene-memory .prop-c{
+  background:linear-gradient(135deg,rgba(25,211,255,.5),rgba(25,211,255,.08));
+  border:1px solid rgba(25,211,255,.4);filter:drop-shadow(0 0 8px rgba(25,211,255,.5))}
+.scene-memory .prop-a{left:18%;top:24%;width:90px;height:130px;clip-path:polygon(50% 0,100% 35%,80% 100%,12% 70%);animation:vnShard 7s ease-in-out infinite}
+.scene-memory .prop-b{right:20%;top:32%;width:70px;height:110px;clip-path:polygon(0 20%,100% 0,70% 100%,20% 80%);animation:vnShard 8s ease-in-out infinite 1.2s}
+.scene-memory .prop-c{left:46%;top:18%;width:60px;height:90px;clip-path:polygon(30% 0,100% 40%,60% 100%,0 60%);animation:vnShard 6.5s ease-in-out infinite .6s}
+@keyframes vnShard{0%,100%{transform:translateY(0) rotate(18deg)}50%{transform:translateY(-22px) rotate(24deg)}}
+.scene-memory .prop-b{--r:-22deg}
+.scene-memory .prop-c{--r:38deg}
+
+/* —— CRYPT: монолит + дрейфующие глифы-буквы —— */
+.scene-crypt .sc-base{background:
+  radial-gradient(ellipse at 50% 42%,rgba(255,180,59,.12),transparent 55%),
+  radial-gradient(ellipse at 50% 78%,rgba(255,95,162,.06),transparent 55%),
+  linear-gradient(180deg,#0a0805,#05070f 75%)}
+.scene-crypt .prop-a{left:50%;top:14%;bottom:6%;width:30%;margin-left:-15%;
+  background:linear-gradient(180deg,#1a1408,#080604);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.9),0 0 70px rgba(255,180,59,.06);
+  clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
+.scene-crypt .prop-a::before{content:'';position:absolute;inset:8% 12%;
+  background:radial-gradient(circle,rgba(255,180,59,.4) 1px,transparent 2px);background-size:24px 30px;opacity:.5}
+.scene-crypt .prop-b{left:16%;top:24%;font-family:var(--mono);font-size:22px;color:rgba(255,180,59,.5);
+  text-shadow:0 0 12px rgba(255,180,59,.6);animation:vnGlyph 6s ease-in-out infinite}
+.scene-crypt .prop-b::after{content:'W K H'}
+.scene-crypt .prop-c{right:14%;top:30%;font-family:var(--mono);font-size:18px;color:rgba(255,95,162,.45);
+  text-shadow:0 0 10px rgba(255,95,162,.5);animation:vnGlyph 7s ease-in-out infinite 1.4s}
+.scene-crypt .prop-c::after{content:'◊ § ∆'}
+@keyframes vnGlyph{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-14px);opacity:.7}}
+
+/* —— BOARDROOM: длинный стол + экран HELIOS-X —— */
+.scene-boardroom .sc-base{background:
+  radial-gradient(ellipse at 50% 34%,rgba(207,233,255,.10),transparent 60%),
+  linear-gradient(180deg,#080a10,#05070f 76%)}
+.scene-boardroom .prop-a{left:50%;top:10%;width:46%;height:32%;margin-left:-23%;
+  background:linear-gradient(180deg,rgba(207,233,255,.06),rgba(0,255,156,.04));
+  border:1px solid rgba(207,233,255,.14);
+  box-shadow:0 0 50px rgba(0,255,156,.06),inset 0 0 40px rgba(207,233,255,.04)}
+.scene-boardroom .prop-a::after{content:'HELIOS-X';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:clamp(18px,4vw,38px);letter-spacing:.3em;color:rgba(0,255,156,.32);
+  text-shadow:0 0 24px rgba(0,255,156,.4);animation:vnGlyph 3.4s ease-in-out infinite}
+.scene-boardroom .prop-b{left:50%;bottom:0;width:74%;height:34%;margin-left:-37%;
+  background:linear-gradient(180deg,#0a0c14,#04060c);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);
+  box-shadow:inset 0 12px 30px rgba(0,0,0,.6)}
+
+/* —— ROOFTOP: небоскребы, антенна, луна, звёзды —— */
+.scene-rooftop .sc-base{background:
+  radial-gradient(ellipse at 78% 22%,rgba(230,240,255,.22),transparent 18%),
+  radial-gradient(ellipse at 50% 92%,rgba(255,95,162,.16),transparent 52%),
+  linear-gradient(180deg,#060a14 8%,#0a0810 55%,#05070f 90%)}
+.scene-rooftop .sc-base::after{border-top-color:rgba(120,160,220,.05)}
+.scene-rooftop .prop-a{left:8%;right:8%;bottom:0;height:46%;
+  background:linear-gradient(90deg,
+    #04060c 0,#04060c 8%,#0a0e18 8%,#0a0e18 14%,#060810 14%,#060810 22%,#0c101c 22%,#0c101c 30%,
+    #05070f 30%,#05070f 38%,#0a0e18 38%,#0a0e18 50%,#070a12 50%,#070a12 58%,#0b0f1a 58%,#0b0f1a 68%,
+    #04060c 68%,#04060c 78%,#090d16 78%,#090d16 88%,#060810 88%);
+  clip-path:polygon(0 30%,8% 30%,8% 18%,14% 18%,14% 38%,22% 38%,22% 8%,30% 8%,30% 28%,38% 28%,38% 0,50% 0,50% 32%,58% 32%,58% 12%,68% 12%,68% 40%,78% 40%,78% 4%,88% 4%,88% 28%,100% 28%,100% 100%,0 100%)}
+.scene-rooftop .prop-a::before{content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 10% 40%,rgba(255,210,120,.5) 1px,transparent 1.5px),
+    radial-gradient(circle at 26% 50%,rgba(0,255,156,.4) 1px,transparent 1.5px),
+    radial-gradient(circle at 44% 30%,rgba(255,180,90,.4) 1px,transparent 1.5px),
+    radial-gradient(circle at 62% 45%,rgba(255,210,120,.4) 1px,transparent 1.5px),
+    radial-gradient(circle at 82% 38%,rgba(0,255,156,.35) 1px,transparent 1.5px)}
+.scene-rooftop .prop-b{right:14%;top:10%;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle at 38% 38%,#eef2ff,#aab4d4 60%,#5a6488);
+  box-shadow:0 0 80px rgba(220,230,255,.45),0 0 160px rgba(150,170,220,.25)}
+.scene-rooftop .prop-c{left:50%;bottom:34%;width:4px;height:18%;margin-left:-2px;
+  background:linear-gradient(180deg,rgba(255,77,109,.6),rgba(255,77,109,.1));
+  box-shadow:0 0 12px rgba(255,77,109,.5)}
+.scene-rooftop .prop-c::after{content:'';position:absolute;top:-6px;left:-8px;width:20px;height:6px;
+  background:rgba(255,77,109,.7);border-radius:2px}
+
+/* —— TERMINAL: стол + монитор со свечением —— */
+.scene-terminal .sc-base{background:
+  radial-gradient(ellipse at 50% 48%,rgba(0,255,156,.12),transparent 55%),
+  linear-gradient(180deg,#030608,#05070f 75%)}
+.scene-terminal .prop-a{left:50%;top:18%;width:44%;height:34%;margin-left:-22%;
+  background:linear-gradient(180deg,#020604,#040a06);
+  border:2px solid rgba(0,255,156,.2);border-radius:4px 4px 0 0;
+  box-shadow:0 0 60px rgba(0,255,156,.18),inset 0 0 50px rgba(0,255,156,.06)}
+.scene-terminal .prop-a::after{content:'archive@echo:~$';position:absolute;left:10px;top:10px;
+  font-family:var(--mono);font-size:13px;color:rgba(0,255,156,.55);text-shadow:0 0 8px rgba(0,255,156,.6)}
+.scene-terminal .prop-b{left:50%;bottom:0;width:64%;height:26%;margin-left:-32%;
+  background:linear-gradient(180deg,#060a08,#020403);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+
+/* —— DARK: пустота —— */
+.scene-dark .sc-base{background:linear-gradient(180deg,#000,#05070f 80%)}
+
+/* ============================================================
+   СПРАЙТЫ — крупнее, grounded, depth-scale
+   ============================================================ */
+#vn-sprites{position:absolute;inset:0;z-index:10;pointer-events:none;transition:transform .3s ease-out}
+
+.sprite{position:absolute;bottom:27%;width:clamp(150px,22vw,300px);height:clamp(280px,42vw,520px);
+  transition:left .5s ease,right .5s ease,opacity .4s ease,transform .4s ease,filter .3s;
+  opacity:0;transform:translateY(24px);transform-origin:bottom center}
+.sprite.visible{opacity:1;transform:translateY(0)}
+.sprite.enter{animation:spEnter .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes spEnter{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.sprite.pos-left{left:4%}
+.sprite.pos-center{left:50%}
+.sprite.pos-right{right:4%}
+.sprite.pos-center.visible{transform:translateX(-50%)}
+.sprite.pos-center{transform:translateX(-50%)}
+/* depth: боковые чуть дальше (меньше/темнее) */
+.sprite.pos-left,.sprite.pos-right{filter:brightness(.84) saturate(.9)}
+.sprite.pos-left{transform:translateY(0) scale(.92)}
+.sprite.pos-right{transform:translateY(0) scale(.92)}
+.sprite.pos-left.visible{transform:translateY(0) scale(.92)}
+.sprite.pos-right.visible{transform:translateY(0) scale(.92)}
+
+/* тень-эллипс на полу */
+.sprite::after{content:'';position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);
+  width:60%;height:18px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.7),transparent 70%);filter:blur(4px)}
+
+@media (max-width:900px){
+  .sprite{bottom:30%;width:clamp(110px,32vw,180px);height:clamp(200px,58vw,320px)}
+}
+@media (max-width:640px){
+  .sprite{bottom:34%}
+  .sprite.pos-left{left:0}.sprite.pos-right{right:0}
+}
+
+/* аура — свечение за персонажем */
+.sp-aura{position:absolute;inset:-22% -14%;border-radius:50%;filter:blur(28px);opacity:.5;animation:spAura 3.4s ease-in-out infinite}
+@keyframes spAura{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:.58;transform:scale(1.06)}}
+
+.sp-body{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:54%;height:60%;background:#0c1424;
+  clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:0 0 24px rgba(0,0,0,.6)}
+.sp-head{position:absolute;left:50%;top:10%;transform:translateX(-50%);
+  width:30%;height:22%;border-radius:42% 42% 38% 38%;background:#0c1424;box-shadow:0 0 18px rgba(0,0,0,.5)}
+
+/* —— ЭХО —— */
+.sp-echo .sp-aura{background:radial-gradient(circle,rgba(255,95,162,.6),transparent 70%)}
+.sp-echo .sp-body{background:linear-gradient(180deg,rgba(255,95,162,.55),rgba(180,40,90,.3));
+  clip-path:polygon(28% 0,72% 0,88% 38%,92% 100%,8% 100%,12% 38%);filter:blur(.5px);animation:spFloat 4s ease-in-out infinite}
+.sp-echo .sp-head{background:linear-gradient(180deg,rgba(255,180,210,.75),rgba(255,95,162,.55));filter:blur(.4px)}
+.sp-echo .sp-glyph{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-family:var(--mono);font-size:clamp(16px,3vw,26px);
+  color:rgba(255,220,235,.95);text-shadow:0 0 14px rgba(255,95,162,.9);animation:spGlyphFlicker 2.6s infinite;z-index:2}
+.sp-echo .sp-ring{position:absolute;left:50%;top:16%;transform:translateX(-50%);width:48%;height:30%;
+  border:1px solid rgba(255,95,162,.3);border-radius:50%;animation:spRing 6s linear infinite}
+@keyframes spFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-14px)}}
+@keyframes spGlyphFlicker{0%,100%{opacity:.9}48%{opacity:.3}49%{opacity:.95}50%{opacity:.8}}
+@keyframes spRing{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+.sp-echo[data-mood="sad"] .sp-aura{background:radial-gradient(circle,rgba(120,140,180,.5),transparent 70%)}
+.sp-echo[data-mood="angry"] .sp-aura{background:radial-gradient(circle,rgba(255,77,109,.7),transparent 70%)}
+
+/* —— ДЕТЕКТИВ —— */
+.sp-det .sp-aura{background:radial-gradient(circle,rgba(0,255,156,.4),transparent 70%)}
+.sp-det .sp-body{background:linear-gradient(180deg,#1a2638,#0a1020);clip-path:polygon(12% 0,88% 0,96% 28%,100% 100%,0 100%,4% 28%)}
+.sp-det .sp-coat{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:68%;height:38%;
+  background:linear-gradient(180deg,#0c1424,#050810);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.sp-det .sp-visor{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:26%;height:5%;
+  background:var(--acc,#00ff9c);border-radius:4px;box-shadow:0 0 14px rgba(0,255,156,.85),0 0 28px rgba(0,255,156,.4)}
+.sp-det[data-mood="angry"] .sp-visor{background:#ff4d6d;box-shadow:0 0 14px rgba(255,77,109,.85)}
+
+/* —— ВОСС —— */
+.sp-ceo .sp-aura{background:radial-gradient(circle,rgba(255,180,59,.5),transparent 70%)}
+.sp-ceo .sp-body{background:linear-gradient(180deg,#2a2008,#0a0805);width:64%;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.sp-ceo .sp-shoulders{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:78%;height:22%;
+  background:linear-gradient(180deg,#1a1408,#080604);clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+.sp-ceo .sp-tie{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:5%;height:30%;
+  background:var(--warn,#ffb43b);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.sp-ceo[data-mood="angry"] .sp-aura{background:radial-gradient(circle,rgba(255,77,109,.6),transparent 70%)}
+
+/* —— МИРА —— */
+.sp-mira .sp-aura{background:radial-gradient(circle,rgba(255,138,163,.5),transparent 70%)}
+.sp-mira .sp-body{background:linear-gradient(180deg,#2a1620,#0a0508);width:48%;clip-path:polygon(18% 0,82% 0,96% 100%,4% 100%)}
+.sp-mira .sp-coat{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:60%;height:42%;
+  background:linear-gradient(180deg,#e8e8f0,#c0c0d0);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);opacity:.85}
+.sp-mira .sp-hair{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:38%;height:14%;
+  background:#1a0a14;border-radius:50% 50% 30% 30%;box-shadow:0 4px 0 -2px #1a0a14,0 8px 0 -4px #1a0a14}
+.sp-mira[data-mood="sad"] .sp-aura{background:radial-gradient(circle,rgba(120,140,180,.5),transparent 70%)}
+
+/* —— КАРЛСТЕН —— */
+.sp-karlsten .sp-aura{background:radial-gradient(circle,rgba(25,211,255,.45),transparent 70%)}
+.sp-karlsten .sp-body{background:linear-gradient(180deg,#08222a,#050c10);width:56%;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+.sp-karlsten .sp-coat{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:64%;height:40%;
+  background:linear-gradient(180deg,#d0d8e0,#a0a8b8);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);opacity:.8}
+.sp-karlsten .sp-glasses{position:absolute;left:50%;top:16%;transform:translateX(-50%);width:24%;height:6%}
+.sp-karlsten .sp-glasses::before,.sp-karlsten .sp-glasses::after{content:'';position:absolute;top:0;width:42%;height:100%;
+  border:2px solid #19d3ff;border-radius:50%}
+.sp-karlsten .sp-glasses::before{left:0}.sp-karlsten .sp-glasses::after{right:0}
+
+/* активный спикер — ярче */
+#vn-textbox[data-speaker="echo"] .sprite.sp-echo,
+#vn-textbox[data-speaker="det"] .sprite.sp-det,
+#vn-textbox[data-speaker="ceo"] .sprite.sp-ceo,
+#vn-textbox[data-speaker="mira"] .sprite.sp-mira,
+#vn-textbox[data-speaker="karlsten"] .sprite.sp-karlsten{
+  filter:drop-shadow(0 0 22px rgba(255,255,255,.18)) brightness(1.08)}
+
+/* ============================================================
+   ТЕКСТБОКС — панель с неймплейт-табом
+   ============================================================ */
+#vn-textbox{position:absolute;left:0;right:0;bottom:0;z-index:30;
+  min-height:32%;max-height:42%;padding:38px 5% 30px;
+  background:linear-gradient(180deg,transparent 0%,rgba(3,5,11,.55) 14%,rgba(3,5,11,.96) 38%,rgba(3,5,11,.99));
+  display:none;flex-direction:column;justify-content:flex-end}
+#vn-textbox.show{display:flex;animation:vnTbIn .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes vnTbIn{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+#vn-textbox::before{content:'';position:absolute;left:calc(5% + 6px);top:18px;bottom:28px;width:3px;
+  background:linear-gradient(180deg,transparent,var(--spk,#00ff9c),transparent);opacity:.6;transition:background .3s}
+
+.vn-name{position:absolute;left:calc(5% + 22px);top:0;transform:translateY(-100%);
+  font-family:var(--mono);font-size:clamp(13px,2.2vw,17px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  padding:6px 16px 6px 14px;background:rgba(3,5,11,.95);border:1px solid var(--spk,#00ff9c);border-bottom:none;
+  border-radius:6px 6px 0 0;color:var(--spk,#00ff9c);text-shadow:0 0 12px currentColor}
+.vn-name.sp-narr{display:none}
+
+.vn-text{font-family:'Inter',var(--mono);font-size:clamp(15px,2.4vw,19px);line-height:1.75;
+  color:#cfe9ff;max-width:880px;margin:0 auto;min-height:3.4em;padding-left:22px}
+.vn-text code{font-family:var(--mono);font-size:.86em;background:rgba(0,255,156,.1);color:var(--acc,#00ff9c);
+  padding:1px 6px;border-radius:3px;border:1px solid rgba(0,255,156,.2)}
+.vn-text b{color:#fff}
+#vn-textbox[data-speaker="echo"] .vn-text{color:#ffd6e6;font-style:italic}
+#vn-textbox[data-speaker="echo"]{--spk:#ff5fa2}
+#vn-textbox[data-speaker="det"]{--spk:#00ff9c}
+#vn-textbox[data-speaker="ceo"]{--spk:#ffb43b}
+#vn-textbox[data-speaker="mira"]{--spk:#ff8aa3}
+#vn-textbox[data-speaker="karlsten"]{--spk:#19d3ff}
+#vn-textbox[data-speaker="sys"]{--spk:#7c93b8}
+#vn-textbox[data-speaker="narr"]{--spk:#cfe9ff}
+
+.vn-click{position:absolute;right:5%;bottom:8px;font-family:var(--mono);font-size:14px;color:var(--spk,#00ff9c);
+  opacity:0;transition:opacity .2s;animation:vnClickBlink 1.2s infinite}
+.vn-click.show{opacity:.85}
+@keyframes vnClickBlink{0%,100%{opacity:.4}50%{opacity:.9}}
+
+.vn-controls{position:absolute;top:10px;right:5%;display:flex;gap:6px}
+.vn-ctrl{font-family:var(--mono);font-size:11px;padding:5px 9px;border:1px solid var(--line2,#1b2740);
+  border-radius:3px;background:rgba(5,7,15,.7);color:var(--ink-dim,#7c93b8);cursor:pointer;
+  transition:color .12s,border-color .12s,background .12s;letter-spacing:.06em}
+.vn-ctrl:hover{color:var(--acc,#00ff9c);border-color:var(--acc,#00ff9c)}
+.vn-ctrl.on{color:var(--acc,#00ff9c);border-color:var(--acc,#00ff9c);background:rgba(0,255,156,.1)}
+
+/* ============================================================
+   CHOICES
+   ============================================================ */
+#vn-choices{position:absolute;inset:0;z-index:35;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:20px;
+  background:rgba(3,5,11,.55);backdrop-filter:blur(3px)}
+#vn-choices.show{display:flex;animation:vnTbIn .35s ease}
+.vn-choice{display:flex;align-items:center;gap:16px;width:min(600px,92vw);padding:16px 24px;
+  border:1px solid var(--line2,#1b2740);border-radius:6px;
+  background:linear-gradient(90deg,rgba(8,12,22,.92),rgba(12,18,32,.72));
+  color:#cfe9ff;font-family:'Inter',var(--mono);font-size:15px;cursor:pointer;text-align:left;
+  transition:border-color .15s,background .15s,transform .1s,box-shadow .15s}
+.vn-choice:hover{border-color:var(--acc,#00ff9c);background:linear-gradient(90deg,rgba(0,255,156,.12),rgba(8,12,22,.82));
+  transform:translateX(6px);box-shadow:-6px 0 24px rgba(0,255,156,.15)}
+.vn-ch-num{font-family:var(--mono);font-size:12px;color:var(--acc2,#19d3ff);width:24px;height:24px;
+  border:1px solid var(--acc2,#19d3ff);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.vn-choice:hover .vn-ch-num{color:var(--acc,#00ff9c);border-color:var(--acc,#00ff9c)}
+
+/* ============================================================
+   INTRO TITLE SPLASH (кинетографическое вступление дела)
+   ============================================================ */
+#vn-intro{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;
+  align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 50%,#0a0e18,#02040a)}
+#vn-intro.show{display:flex}
+#vn-intro.go{animation:introHold 2.2s ease forwards}
+@keyframes introHold{0%{opacity:1}78%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+.intro-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:introFlash .5s ease forwards}
+@keyframes introFlash{0%{opacity:.85}30%{opacity:0}100%{opacity:0}}
+
+.intro-bars{position:absolute;inset:0;pointer-events:none}
+.intro-bars::before,.intro-bars::after{content:'';position:absolute;left:0;right:0;height:30%;
+  background:linear-gradient(180deg,#000,#04060c);box-shadow:0 0 40px rgba(0,0,0,.9)}
+.intro-bars::before{top:0;animation:barTop .7s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-bars::after{bottom:0;animation:barBot .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes barTop{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@keyframes barBot{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+.intro-code{font-family:var(--mono);font-size:clamp(14px,3vw,20px);letter-spacing:.5em;
+  color:var(--acc,#00ff9c);text-shadow:0 0 20px rgba(0,255,156,.6);
+  margin-bottom:18px;opacity:0;animation:introCodeIn .6s .3s ease forwards,introGlitch 2.4s .4s infinite}
+@keyframes introCodeIn{from{opacity:0;letter-spacing:1em;filter:blur(8px)}to{opacity:1;letter-spacing:.5em;filter:blur(0)}}
+
+.intro-title{font-family:var(--mono);font-weight:900;font-size:clamp(42px,11vw,128px);letter-spacing:.04em;
+  color:#fff;text-shadow:0 0 30px rgba(255,255,255,.4),0 0 60px rgba(0,255,156,.3);
+  opacity:0;animation:introTitleIn .7s .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes introTitleIn{from{opacity:0;transform:scale(1.3);filter:blur(20px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+
+.intro-cls{font-family:var(--mono);font-size:clamp(11px,2vw,15px);letter-spacing:.3em;
+  color:var(--acc2,#19d3ff);margin-top:14px;opacity:0;animation:introCodeIn .6s .9s ease forwards}
+
+.intro-sweep{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.intro-sweep::before{content:'';position:absolute;top:-30%;bottom:-30%;left:-40%;width:35%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),rgba(180,220,255,.22),rgba(255,255,255,.12),transparent);
+  transform:skewX(-14deg);filter:blur(8px);animation:introSweep 1.4s .2s ease-out}
+@keyframes introSweep{0%{left:-40%}100%{left:140%}}
+
+.intro-scan{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(0,255,156,.04) 3px,rgba(0,255,156,.04) 4px);
+  animation:introScan 1s linear infinite;mix-blend-mode:screen}
+@keyframes introScan{from{background-position:0 0}to{background-position:0 8px}}
+
+@keyframes introGlitch{0%,100%{transform:translate(0,0)}20%{transform:translate(-2px,1px)}22%{transform:translate(2px,-1px)}24%{transform:translate(0,0)}}
+
+/* ============================================================
+   BOOT INTRO (пролог: ECHO://QUERY заставка)
+   ============================================================ */
+#vn-boot{position:absolute;inset:0;z-index:46;display:none;flex-direction:column;
+  align-items:center;justify-content:center;overflow:hidden;background:#000}
+#vn-boot.show{display:flex}
+#vn-boot.go{animation:bootFade 1s 3.4s ease forwards}
+@keyframes bootFade{to{opacity:0;visibility:hidden}}
+
+.boot-lines{position:absolute;left:6%;top:8%;font-family:var(--mono);font-size:clamp(11px,1.8vw,14px);
+  color:rgba(0,255,156,.55);text-shadow:0 0 8px rgba(0,255,156,.4);white-space:pre;line-height:1.5;
+  opacity:0;animation:bootLinesIn .6s .2s ease forwards}
+@keyframes bootLinesIn{to{opacity:1}}
+
+.boot-logo{font-family:var(--mono);font-weight:900;font-size:clamp(34px,10vw,120px);letter-spacing:.02em;
+  color:#fff;text-shadow:0 0 40px rgba(0,255,156,.5),0 0 80px rgba(0,255,156,.3);
+  opacity:0;animation:bootLogoIn .9s 1s cubic-bezier(.2,.8,.2,1) forwards,bootGlitch 3s 1.4s infinite}
+.boot-logo span{color:var(--acc,#00ff9c)}
+@keyframes bootLogoIn{from{opacity:0;transform:scale(1.4);filter:blur(24px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes bootGlitch{0%,100%{transform:translate(0,0)}21%{transform:translate(-3px,1px)}23%{transform:translate(3px,-2px)}25%{transform:translate(0,0)}}
+
+.boot-sub{font-family:var(--mono);font-size:clamp(12px,2.4vw,18px);letter-spacing:.4em;color:var(--acc,#00ff9c);
+  margin-top:20px;text-shadow:0 0 14px rgba(0,255,156,.5);opacity:0;animation:bootSubIn .7s 2.2s ease forwards}
+@keyframes bootSubIn{from{opacity:0;letter-spacing:1em}to{opacity:.9;letter-spacing:.4em}}
+
+.boot-scan{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(0,255,156,.03) 3px,rgba(0,255,156,.03) 4px);
+  animation:introScan 1s linear infinite}
+
+/* ============================================================
+   HISTORY LOG
+   ============================================================ */
+#vn-history{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;
+  background:rgba(3,5,11,.97);padding:5%}
+#vn-history.show{display:flex;animation:vnTbIn .3s ease}
+.vn-hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.vn-hist-head h3{font-family:var(--mono);font-size:14px;color:var(--acc2,#19d3ff);letter-spacing:.16em;margin:0}
+.vn-hist-close{font-family:var(--mono);font-size:11px;padding:5px 12px;border:1px solid var(--line2,#1b2740);
+  border-radius:3px;color:var(--ink-dim,#7c93b8);cursor:pointer;background:transparent}
+.vn-hist-close:hover{color:var(--acc,#00ff9c);border-color:var(--acc,#00ff9c)}
+.vn-hist-body{flex:1;overflow-y:auto;width:min(820px,100%);margin:0 auto;padding-right:8px}
+.vn-hist-line{padding:12px 0 12px 16px;border-left:2px solid rgba(27,39,64,.6);margin-bottom:6px;
+  font-size:14px;line-height:1.65}
+.vn-hist-line:hover{border-left-color:var(--spk,rgba(0,255,156,.4));background:rgba(255,255,255,.02)}
+.vn-hist-sp{display:block;font-family:var(--mono);font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  font-size:11px;margin-bottom:4px}
+.vn-hist-t{display:block;color:#cfe9ff}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width:640px){
+  #vn-textbox{padding:28px 5% 22px;min-height:34%}
+  .vn-controls{top:6px;right:4%}
+  .vn-ctrl{font-size:10px;padding:3px 6px}
+  #vn-choices{padding:12px}
+  .vn-choice{font-size:14px;padding:12px 16px}
+  .vn-name{font-size:11px;padding:4px 10px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .vn-scene.dissolve,.sprite.enter,.sp-aura,.sp-echo .sp-body,.sp-echo .sp-glyph,.sp-echo .sp-ring,
+  #vn-textbox.show,#vn-choices.show,.vn-click,.sc-fx,.intro-sweep,.intro-scan,.boot-scan,
+  .scene-archive .prop-a::before,.scene-server .prop-a::before,.scene-network .prop-c,
+  .scene-memory .prop-a,.scene-memory .prop-b,.scene-memory .prop-c,
+  .scene-crypt .prop-b,.scene-crypt .prop-c,.scene-lab .prop-a,.scene-lab .prop-b,
+  .scene-boardroom .prop-a::after{animation:none!important}
+  .sprite{transition:opacity .2s}
+}

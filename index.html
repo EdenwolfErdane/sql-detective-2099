@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ECHO://QUERY — SQL Detective 2099</title>
+<meta name="description" content="SQL Detective 2099 — киберпанк-детектив, где вы пишете настоящие SQL-запросы и решаете головоломки, чтобы раскрыть корпоративное преступление.">
+<meta name="theme-color" content="#05070f">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="ECHO://QUERY — SQL Detective 2099">
+<meta property="og:description" content="Пишите настоящие SQL-запросы. Решайте головоломки. Раскройте заговор.">
+<meta property="og:type" content="website">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070f'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' fill='%2300ff9c' text-anchor='middle'%3E%E2%96%B6%3C/text%3E%3C/svg%3E">
+
+<!-- ===== стили (модульно) ===== -->
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/overlays.css">
+<link rel="stylesheet" href="styles/puzzles.css">
+<link rel="stylesheet" href="styles/blocks.css">
+<link rel="stylesheet" href="styles/dynamic.css">
+<link rel="stylesheet" href="styles/novel.css">
+<link rel="stylesheet" href="styles/vn.css">
+</head>
+<body data-state="menu" data-view="menu">
+<canvas id="bg"></canvas>
+<div id="scanlines"></div>
+<canvas id="grain"></canvas>
+<div id="vignette"></div>
+<div id="brightness"></div>
+
+<div id="app">
+  <header id="hud">
+    <div id="brand">
+      <span class="dot"></span>
+      <span class="name">ECHO://QUERY</span>
+      <span class="ver">v2.1 · sql-detective</span>
+    </div>
+    <div id="hud-stats">
+      <div class="stat"><span class="k" data-i="case">Дело</span><span class="v" id="s-case">—</span></div>
+      <div class="stat"><span class="k" data-i="score">Очки</span><span class="v acc" id="s-score">0</span></div>
+      <div class="stat"><span class="k" data-i="hints">Подсказки</span><span class="v" id="s-hints">0</span></div>
+    </div>
+    <div id="hud-btns">
+      <button class="hbtn" id="btn-map" title="Карта дел" aria-label="map">≡</button>
+      <button class="hbtn" id="btn-tutor" title="Учебник SQL" aria-label="tutor">SQL</button>
+      <button class="hbtn" id="btn-lang" title="Язык" aria-label="language">EN</button>
+      <button class="hbtn" id="btn-theme" title="Тема: тёмная" aria-label="theme">☾</button>
+      <div id="vol-wrap" title="Громкость">
+        <span class="vol-icon" id="vol-icon">♪</span>
+        <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.7" aria-label="volume">
+      </div>
+      <button class="hbtn" id="btn-mute" title="Звук вкл/выкл" aria-label="sound">♪</button>
+      <button class="hbtn" id="btn-fs" title="Полный экран" aria-label="fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <!-- === VN-СЦЕНА (Ren'Py-подобный движок) === -->
+    <div id="vn-stage">
+      <div class="vn-scene scene-dark" id="vn-scene">
+        <div class="sc-base"></div>
+        <div class="sc-props">
+          <div class="prop prop-a"></div>
+          <div class="prop prop-b"></div>
+          <div class="prop prop-c"></div>
+        </div>
+        <canvas id="vn-particles"></canvas>
+        <div class="sc-fx"></div>
+        <div class="sc-sweep" id="vn-sweep"></div>
+      </div>
+      <div id="vn-sprites"></div>
+      <div id="vn-choices"></div>
+      <div id="vn-textbox">
+        <div class="vn-controls">
+          <button class="vn-ctrl" id="btn-vn-auto" title="Авто">AUTO</button>
+          <button class="vn-ctrl" id="btn-vn-skip" title="Пропустить">⏭</button>
+          <button class="vn-ctrl" id="btn-vn-log" title="История">LOG</button>
+          <button class="vn-ctrl" id="btn-vn-menu" title="Меню">≡</button>
+        </div>
+        <div class="vn-name" id="vn-name"></div>
+        <div class="vn-text" id="vn-text"></div>
+        <div class="vn-click" id="vn-click">▾</div>
+      </div>
+      <!-- INTRO TITLE SPLASH (вступление дела) -->
+      <div id="vn-intro">
+        <div class="intro-flash"></div>
+        <div class="intro-bars"></div>
+        <div class="intro-scan"></div>
+        <div class="intro-sweep"></div>
+        <div class="intro-code" id="intro-code">ДЕЛО 01</div>
+        <div class="intro-title" id="intro-title">ПРОБУЖДЕНИЕ</div>
+        <div class="intro-cls" id="intro-cls">SELECT</div>
+      </div>
+      <!-- BOOT INTRO (пролог-заставка) -->
+      <div id="vn-boot">
+        <div class="boot-scan"></div>
+        <div class="boot-lines" id="boot-lines"></div>
+        <div class="boot-logo">ECHO<span>://</span>QUERY</div>
+        <div class="boot-sub">SQL DETECTIVE · 2099</div>
+      </div>
+      <div id="vn-history">
+        <div class="vn-hist-head">
+          <h3>ИСТОРИЯ ДИАЛОГА</h3>
+          <button class="vn-hist-close" id="vn-hist-close">ЗАКРЫТЬ</button>
+        </div>
+        <div class="vn-hist-body"></div>
+      </div>
+    </div>
+
+    <!-- === НОВЕЛЛЬНЫЙ ЭКРАН ИСТОРИИ === -->
+    <section id="narrative">
+      <div id="scene"></div>
+      <div id="echo-avatar">
+        <div class="echo-orb"></div>
+        <div class="echo-ring"></div>
+        <div class="echo-glyph">◊</div>
+      </div>
+      <div id="narr-card">
+        <div class="nc-tag" id="nc-tag"></div>
+        <h1 class="nc-title" id="nc-title"></h1>
+        <div class="nc-cls" id="nc-cls"></div>
+      </div>
+      <div class="narr-scroll">
+        <div id="narr-body"></div>
+        <div class="narr-cta" id="narr-cta">
+          <button class="btn btn-primary" id="btn-investigate">▸ НАЧАТЬ РАССЛЕДОВАНИЕ</button>
+        </div>
+      </div>
+      <div class="letterbox top"></div>
+      <div class="letterbox bottom"></div>
+      <div class="narr-hint" id="narr-hint">▸ нажмите, чтобы продолжить</div>
+    </section>
+
+    <!-- === РАБОЧЕЕ ПРОСТРАНСТВО (терминал + БД) === -->
+    <div id="workspace">
+      <aside id="left">
+        <div class="brief" id="brief"></div>
+        <div id="dbpanel">
+          <div class="head">
+            <span data-i="db">База данных</span>
+            <span class="sel" id="db-sel">employees ▾</span>
+          </div>
+          <div id="dbview"><div class="db-empty" data-i="db-empty">— нет данных —</div></div>
+        </div>
+      </aside>
+      <main id="right">
+        <div id="puzzle-panel"></div>
+        <div id="term">
+          <div id="term-head">
+            <span class="light"></span>
+            <span class="path">root@echo:/archive/2099$</span>
+            <span class="spacer"></span>
+            <button id="term-run" data-i="run">▶ ВЫПОЛНИТЬ</button>
+          </div>
+          <div id="blocks-wrap">
+            <div id="blocks-zone"></div>
+            <div class="blocks-tools">
+              <button class="blk-btn" id="btn-back" title="Удалить последний">⌫</button>
+              <button class="blk-btn" id="btn-clear" title="Очистить">ОЧИСТИТЬ</button>
+              <span class="spacer"></span>
+              <button class="blk-btn expert" id="btn-expert" title="Ручной ввод SQL">ЭКСПЕРТ</button>
+            </div>
+            <div id="blocks-palette"></div>
+          </div>
+          <div id="editor">
+            <div class="ln" id="ln">1</div>
+            <div id="sqlhl"></div>
+            <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off"
+              placeholder="-- введите SQL-запрос здесь&#10;SELECT * FROM employees;"></textarea>
+          </div>
+          <div id="term-foot">
+            <button class="hint-btn" id="btn-hint" data-i="hint">ПОДСКАЗКА</button>
+            <span class="spacer"></span>
+            <span class="kbd"><b>Ctrl+Enter</b> <span data-i="run-q">выполнить</span></span>
+            <span class="kbd"><b>Esc</b> <span data-i="clear-q">очистить</span></span>
+          </div>
+        </div>
+        <div id="result">
+          <div id="res-head">
+            <span id="res-status" data-i="res-idle">// ожидание запроса</span>
+            <span class="rows" id="res-rows"></span>
+          </div>
+          <div id="res-body">
+            <div id="res-empty">
+              <div class="big">◇</div>
+              <div data-i="res-empty">Запрос не выполнен. Напишите SQL и нажмите «Выполнить».</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- overlays -->
+<div class="overlay show" id="menu">
+  <div class="modal">
+    <div class="logo">ECHO<span class="slash">://</span>QUERY</div>
+    <div class="tagline">SQL Detective · 2099 · Case Files</div>
+    <p data-i="menu-intro">Вы — архивный детектив в 2099 году. Корпорация Helix Biomed стёрла записи о катастрофе 2026 года. У вас есть старый терминал SQL и снимок их базы данных. Пишите <b>настоящие SQL-запросы</b>, чтобы вытащить правду из забытых таблиц.</p>
+    <div class="feat">
+      <div><b data-i="f1">Реальный SQL</b><span data-i="f1d">Настоящий движок в браузере: SELECT, JOIN, GROUP BY, HAVING, подзапросы</span></div>
+      <div><b data-i="f2">12 дел</b><span data-i="f2d">SQL-запросы + головоломки: шифр Цезаря, логическая сетка, последовательность</span></div>
+      <div><b data-i="f3">Заговор</b><span data-i="f3d">Раскройте корпоративное преступление запись за записью</span></div>
+      <div><b data-i="f4">0 серверов</b><span data-i="f4d">Всё в браузере. Работает офлайн. GitHub Pages ready</span></div>
+    </div>
+    <div class="savecard" id="savecard" hidden>
+      <div class="sc-row"><span data-i="sc-prog-l">Прогресс</span><b id="sc-prog">—</b></div>
+      <div class="sc-row"><span data-i="sc-score-l">Очки</span><b id="sc-score-v">0</b></div>
+      <div class="sc-row"><span data-i="sc-ends-l">Концовок</span><b id="sc-ends">0 / 3</b></div>
+      <div class="sc-cur" id="sc-cur"></div>
+    </div>
+    <div class="actions" style="justify-content:center;flex-direction:column;gap:12px">
+      <button class="btn btn-primary" id="btn-cont" data-i="cont" hidden>▶ ПРОДОЛЖИТЬ</button>
+      <button class="btn btn-primary" id="btn-start" data-i="start">▶ НАЧАТЬ ИСТОРИЮ</button>
+      <button class="btn btn-ghost" id="btn-clear-save" data-i="clear" hidden>ОЧИСТИТЬ СОХРАНЕНИЯ</button>
+      <button class="btn btn-ghost" id="btn-tut" data-i="tutorial">УЧЕБНИК SQL · НЕОБЯЗАТЕЛЬНО</button>
+      <button class="btn btn-ghost" id="btn-map-menu" data-i="map-t">ДОСЬЕ ДЕЛ</button>
+    </div>
+    <!-- настройки главного экрана: язык · тема · яркость · звук -->
+    <div class="mset" id="mset">
+      <div class="mset-grid">
+        <div class="mset-cell">
+          <span class="mset-lbl" data-i="set-lang">Язык</span>
+          <button class="mset-pill" id="mset-lang" aria-label="language">RU</button>
+        </div>
+        <div class="mset-cell">
+          <span class="mset-lbl" data-i="set-theme">Тема</span>
+          <button class="mset-pill" id="mset-theme" aria-label="theme">☾</button>
+        </div>
+        <div class="mset-cell">
+          <span class="mset-lbl" data-i="set-br">Яркость</span>
+          <input type="range" class="mset-range" id="mset-br" min="20" max="100" step="5" value="100" aria-label="brightness">
+          <span class="mset-val" id="mset-br-v">100%</span>
+        </div>
+        <div class="mset-cell">
+          <span class="mset-lbl" data-i="set-snd">Звук</span>
+          <button class="mset-pill" id="mset-mute" aria-label="sound">♪</button>
+          <input type="range" class="mset-range" id="mset-vol" min="0" max="1" step="0.05" value="0.7" aria-label="volume">
+        </div>
+      </div>
+      <div class="mset-links">
+        <a href="tutorial.html" data-i="lnk-tut">Учебник SQL ↗</a>
+        <a href="about.html" data-i="lnk-about">Об игре ↗</a>
+      </div>
+    </div>
+    <div class="meta">vanilla JS · 0 dependencies · MIT</div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-map">
+  <div class="modal">
+    <h1 data-i="map-t">Досье дел</h1>
+    <div class="sub" data-i="map-s">Прогресс расследования</div>
+    <div class="maplist" id="maplist"></div>
+    <div class="actions"><button class="btn btn-ghost" id="map-close" data-i="close">ЗАКРЫТЬ</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-tut">
+  <div class="modal">
+    <h1 data-i="tut-t">Учебник SQL</h1>
+    <div class="sub" data-i="tut-s">Шпаргалка оператора</div>
+    <div id="tut-body"></div>
+    <div class="actions"><button class="btn btn-ghost" id="tut-close" data-i="close">ЗАКРЫТЬ</button></div>
+  </div>
+</div>
+
+<div id="hintbox">
+  <div class="ht"><span data-i="hint-t">Подсказка</span><span id="hint-lvl"></span><span class="close" id="hint-close">✕</span></div>
+  <div class="hb" id="hint-body"></div>
+</div>
+
+<div id="case-flash" aria-hidden="true">
+  <div class="cf-flash"></div>
+  <div class="cf-bars"></div>
+  <div class="cf-scan"></div>
+  <div class="cf-label">ДЕЛО ЗАКРЫТО</div>
+  <div class="cf-code" id="cf-code"></div>
+  <div class="cf-sweep"></div>
+</div>
+
+<div class="overlay" id="cf-modal" role="dialog" aria-modal="true">
+  <div class="modal cfm-modal">
+    <div class="cfm-title" data-i="confirm-t">ПОДТВЕРЖДЕНИЕ</div>
+    <div class="cfm-msg" id="cf-msg"></div>
+    <div class="actions" style="justify-content:center;gap:12px;margin-top:18px">
+      <button class="btn btn-primary" id="cf-yes" data-i="yes">ДА</button>
+      <button class="btn btn-ghost" id="cf-no" data-i="no">НЕТ</button>
+    </div>
+  </div>
+</div>
+
+<div id="banner"><div class="box">
+  <div class="ttl" id="ban-ttl"></div>
+  <div class="msg" id="ban-msg"></div>
+  <button class="next" id="ban-next" data-i="next-case">СЛЕДУЮЩЕЕ ДЕЛО ▶</button>
+</div></div>
+
+<div id="toast"></div>
+<div id="sr" class="sr-only" role="status" aria-live="polite"></div>
+
+<!-- ===== скрипты (загружаются по порядку зависимостей) ===== -->
+<script src="scripts/state.js"></script>
+<script src="scripts/i18n.js"></script>
+<script src="scripts/audio.js"></script>
+<script src="scripts/bg.js"></script>
+<script src="scripts/sql/engine.js"></script>
+<script src="scripts/data/datasets.js"></script>
+<!-- данные дел вынесены в отдельные файлы (m1..m12), грузятся до агреграторов -->
+<script src="scripts/data/cases/m1.js"></script>
+<script src="scripts/data/cases/m2.js"></script>
+<script src="scripts/data/cases/m3.js"></script>
+<script src="scripts/data/cases/m4.js"></script>
+<script src="scripts/data/cases/m5.js"></script>
+<script src="scripts/data/cases/m6.js"></script>
+<script src="scripts/data/cases/m7.js"></script>
+<script src="scripts/data/cases/m8.js"></script>
+<script src="scripts/data/cases/m9.js"></script>
+<script src="scripts/data/cases/m10.js"></script>
+<script src="scripts/data/cases/m11.js"></script>
+<script src="scripts/data/cases/m12.js"></script>
+<script src="scripts/data/missions.js"></script>
+<script src="scripts/data/endings.js"></script>
+<script src="scripts/data/vn.js"></script>
+<script src="scripts/puzzles/puzzles.js"></script>
+<script src="scripts/ui/dom.js"></script>
+<script src="scripts/ui/editor.js"></script>
+<script src="scripts/ui/render.js"></script>
+<script src="scripts/ui/typewriter.js"></script>
+<script src="scripts/ui/ghost.js"></script>
+<script src="scripts/ui/vn.js"></script>
+<script src="scripts/ui/blocks.js"></script>
+<script src="scripts/ui/flow.js"></script>
+</body>
+</html>

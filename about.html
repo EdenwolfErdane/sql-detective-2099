@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO://QUERY — Об игре</title>
+<link rel="stylesheet" href="styles/base.css">
+<style>
+  body{overflow:auto}
+  .page{max-width:760px;margin:0 auto;padding:32px 20px 80px;position:relative;z-index:5}
+  .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .page-head .logo{font-family:var(--mono);font-weight:700;letter-spacing:.04em;
+    color:var(--ink);font-size:18px}
+  .page-head .logo .slash{color:var(--acc)}
+  .page-head a{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--acc2);text-decoration:none;border:1px solid var(--line2);padding:6px 12px;border-radius:6px}
+  .page-head a:hover{color:var(--acc);border-color:var(--acc)}
+  h1{font-family:var(--mono);font-size:clamp(24px,5vw,34px);color:var(--acc);
+    text-shadow:var(--glow);margin-bottom:6px}
+  .page-sub{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-dim);margin-bottom:28px}
+  h2{font-family:var(--mono);font-size:18px;color:var(--acc2);margin:28px 0 10px;
+    letter-spacing:.04em;border-left:3px solid var(--acc2);padding-left:10px}
+  p{color:var(--ink);line-height:1.75;font-size:15px;margin-bottom:12px}
+  p b{color:var(--ink)}
+  ul{list-style:none;padding:0;margin:0 0 12px}
+  ul li{color:var(--ink-dim);font-size:14px;line-height:1.8;padding-left:18px;position:relative}
+  ul li::before{content:'▸';position:absolute;left:0;color:var(--acc)}
+  ul li b{color:var(--ink);font-family:var(--mono)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .card .c{font-family:var(--mono);font-size:11px;color:var(--acc);letter-spacing:.08em}
+  .card .t{color:var(--ink);font-size:13px;margin-top:3px}
+  .endings{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .end{background:var(--panel);border:1px solid var(--line);border-radius:6px;
+    padding:10px 14px;font-family:var(--mono);font-size:13px}
+  .end b{display:block;font-size:14px}
+  .end small{color:var(--ink-dim);font-size:11px}
+  .lic{margin-top:28px;padding:14px 16px;border:1px dashed var(--line2);border-radius:8px;
+    font-family:var(--mono);font-size:12px;color:var(--ink-dim);line-height:1.6}
+  .cta{margin-top:28px;text-align:center}
+  .cta a{display:inline-block;font-family:var(--mono);font-size:14px;letter-spacing:.06em;
+    color:var(--bg);background:var(--acc);text-decoration:none;padding:12px 28px;border-radius:8px;
+    box-shadow:var(--glow)}
+  .cta a:hover{filter:brightness(1.1)}
+  :root[data-theme="light"] .cta a{color:#fff}
+  @media (max-width:560px){.page{padding:20px 14px 60px}}
+</style>
+</head>
+<body>
+<div id="scanlines"></div>
+<div id="vignette"></div>
+<div id="brightness"></div>
+
+<div class="page">
+  <div class="page-head">
+    <div class="logo">ECHO<span class="slash">://</span>QUERY</div>
+    <a href="index.html">← На главную</a>
+  </div>
+  <h1>Об игре</h1>
+  <div class="page-sub">SQL Detective · 2099 · Case Files</div>
+
+  <h2>Что это</h2>
+  <p><b>ECHO://QUERY</b> — детективная визуальная новелла с настоящим SQL. Вы — архивный детектив в 2099 году: корпорация Helix Biomed стёрла записи о катастрофе 2026 года. У вас есть старый терминал и снимок их базы. Чтобы вытащить правду, вы пишете <b>реальные SQL-запросы</b> — SELECT, JOIN, GROUP BY, подзапросы — которые выполняются встроенным движком прямо в браузере.</p>
+
+  <h2>Технологии</h2>
+  <ul>
+    <li><b>Vanilla JS</b> — без фреймворков, без сборки, без зависимостей</li>
+    <li><b>Свой SQL-движок</b> — парсер + интерпретатор SELECT/JOIN/WHERE/GROUP BY/HAVING/ORDER BY/подзапросы</li>
+    <li><b>Визуальная новелла</b> — тайпрайтер, спрайты, сцены, ветвления, история</li>
+    <li><b>Блочный композер</b> + режим эксперта (ручной ввод SQL)</li>
+    <li><b>0 серверов</b> — всё в браузере, работает офлайн, GitHub Pages ready</li>
+  </ul>
+
+  <h2>12 дел</h2>
+  <div class="grid">
+    <div class="card"><div class="c">m1 · SELECT</div><div class="t">Первый след</div></div>
+    <div class="card"><div class="c">m2 · WHERE</div><div class="t">Удалённые записи</div></div>
+    <div class="card"><div class="c">m3 · ORDER BY</div><div class="t">Хронология</div></div>
+    <div class="card"><div class="c">m4 · COUNT</div><div class="t">Подсчёт жертв</div></div>
+    <div class="card"><div class="c">m5 · JOIN</div><div class="t">Двойные книги</div></div>
+    <div class="card"><div class="c">m6 · JOIN</div><div class="t">Утренняя почта</div></div>
+    <div class="card"><div class="c">m7 · JOIN</div><div class="t">Стекло памяти</div></div>
+    <div class="card"><div class="c">m8 · JOIN</div><div class="t">Окон времени</div></div>
+    <div class="card"><div class="c">m9 · GROUP BY</div><div class="t">Подразделения</div></div>
+    <div class="card"><div class="c">m10 · Шифр</div><div class="t">Цезарь</div></div>
+    <div class="card"><div class="c">m11 · Логика</div><div class="t">Алиби</div></div>
+    <div class="card"><div class="c">m12 · Финал</div><div class="t">Последовательность</div></div>
+  </div>
+
+  <h2>3 концовки</h2>
+  <div class="endings">
+    <div class="end" style="border-color:#00ff9c"><b>COMMIT</b><small>зафиксировать правду</small></div>
+    <div class="end" style="border-color:#ff4d6d"><b>PURGE</b><small>отпустить, скрыть</small></div>
+    <div class="end" style="border-color:#19d3ff"><b>ROLLBACK</b><small>вернуть, откатить</small></div>
+  </div>
+
+  <h2>Управление</h2>
+  <ul>
+    <li><b>☰</b> — карта дел и прогресс</li>
+    <li><b>SQL</b> — учебник</li>
+    <li><b>RU/EN</b> — язык интерфейса</li>
+    <li><b>☾</b> — тема: тёмная / приглушённая</li>
+    <li><b>♪</b> — звук и громкость</li>
+    <li><b>⛶</b> или <b>F11</b> — полный экран / выход</li>
+    <li>На главном экране — <b>язык, тема, яркость, звук</b> отдельно</li>
+  </ul>
+
+  <div class="lic">MIT License · © 2099 ECHO://QUERY · vanilla JS, 0 dependencies. Все совпадения с реальными корпорациями случайны.</div>
+
+  <div class="cta"><a href="index.html">▶ НАЧАТЬ РАССЛЕДОВАНИЕ</a></div>
+</div>
+
+<script src="scripts/state.js"></script>
+<script>
+  (function(){
+    load();
+    document.documentElement.setAttribute('data-theme', State.theme||'dark');
+    var br = (typeof State.brightness==='number')?State.brightness:100;
+    var bEl = document.getElementById('brightness');
+    if(bEl) bEl.style.opacity = ((100-br)/100)*0.85;
+  })();
+</script>
+</body>
+</html>

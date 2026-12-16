@@ -1,0 +1,88 @@
+/* ===== dynamic.css — новелльный тайпрайтер + мистика + громкость в HUD ===== */
+
+/* —— HUD: громкость —— */
+#vol-wrap{display:flex;align-items:center;gap:5px;padding:0 4px;
+  border-left:1px solid var(--line);border-right:1px solid var(--line);
+  height:24px}
+.vol-icon{font-family:var(--mono);font-size:13px;color:var(--acc);width:14px;text-align:center}
+#vol-slider{-webkit-appearance:none;appearance:none;width:64px;height:3px;
+  background:var(--line2);border-radius:2px;outline:none;cursor:pointer}
+#vol-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px rgba(0,255,156,.5);cursor:pointer}
+#vol-slider::-moz-range-thumb{width:11px;height:11px;border:none;border-radius:50%;
+  background:var(--acc);box-shadow:0 0 6px rgba(0,255,156,.5);cursor:pointer}
+@media (max-width:640px){
+  #vol-slider{width:48px}
+  .vol-icon{font-size:11px}
+}
+
+/* —— тайпрайтер —— */
+.tw-tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--acc2);margin-bottom:4px}
+.tw-title{font-family:var(--mono);font-size:18px;color:var(--ink);letter-spacing:.02em;
+  margin-bottom:10px;text-shadow:0 0 12px rgba(0,255,156,.25)}
+.tw-body{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.65;color:var(--ink)}
+.tw-beat{opacity:0;animation:twFade .25s ease forwards}
+.tw-beat p{margin:0 0 6px}
+.tw-beat p:last-child{margin-bottom:0}
+.tw-beat code{font-family:var(--mono);font-size:12px;background:rgba(0,255,156,.08);
+  color:var(--acc);padding:1px 5px;border-radius:3px;border:1px solid rgba(0,255,156,.18)}
+.tw-beat b{color:var(--ink)}
+@keyframes twFade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+/* цель — отдельный акцентный блок */
+.tw-obj{background:rgba(25,211,255,.06);border-left:2px solid var(--acc2);padding:8px 12px;
+  border-radius:0 4px 4px 0;font-size:13px;color:var(--ink)}
+.tw-final{animation:twObjPulse 1.4s ease-out}
+@keyframes twObjPulse{0%{box-shadow:0 0 0 0 rgba(25,211,255,.4)}100%{box-shadow:0 0 0 8px rgba(25,211,255,0)}}
+.tw-obj .ol{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--acc2);margin-bottom:4px}
+
+/* —— реплика Эха: мистическая, с глитч-фликером —— */
+.tw-echo{position:relative;color:var(--hot);font-style:italic;
+  background:linear-gradient(90deg,rgba(255,95,162,.04),rgba(255,95,162,.08),rgba(255,95,162,.04));
+  border:1px solid rgba(255,95,162,.2);border-radius:4px;padding:8px 12px;
+  text-shadow:0 0 8px rgba(255,95,162,.4);
+  animation:echoFlicker 3s infinite}
+.tw-echo::before{content:'ЭХО //';display:block;font-family:var(--mono);font-style:normal;
+  font-size:9px;letter-spacing:.18em;color:var(--hot);opacity:.7;margin-bottom:3px}
+@keyframes echoFlicker{
+  0%,100%{opacity:1;text-shadow:0 0 8px rgba(255,95,162,.4)}
+  47%{opacity:.85}
+  48%{opacity:.4;text-shadow:0 0 4px rgba(255,95,162,.2);transform:translateX(-1px)}
+  49%{opacity:1;transform:translateX(1px)}
+  50%{opacity:.9;transform:translateX(0)}
+}
+
+/* подсказка «нажмите чтобы продолжить» */
+.tw-hint{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-mute);
+  margin-top:8px;animation:twHintBlink 1.4s infinite}
+@keyframes twHintBlink{0%,100%{opacity:.3}50%{opacity:.9}}
+
+/* —— призрачные фрагменты —— */
+.ghost-frag{position:fixed;z-index:55;pointer-events:none;
+  font-family:var(--mono);font-size:11px;color:var(--hot);
+  text-shadow:0 0 8px rgba(255,95,162,.6),0 0 16px rgba(255,95,162,.3);
+  letter-spacing:.04em;opacity:0;
+  animation:ghostIn .6s ease forwards, ghostOut .8s ease 2.2s forwards;
+  mix-blend-mode:screen}
+.ghost-frag.out{animation:ghostOut .8s ease forwards}
+@keyframes ghostIn{from{opacity:0;transform:translateY(6px) skewX(-3deg)}to{opacity:.55;transform:translateY(0) skewX(0)}}
+@keyframes ghostOut{from{opacity:.55}to{opacity:0;transform:translateY(-10px) skewX(3deg)}}
+
+/* —— глитч-взрыв экрана —— */
+body.glitch-burst{animation:glitchBurst .12s steps(2) 5}
+@keyframes glitchBurst{
+  0%{filter:none;transform:translate(0,0)}
+  25%{filter:hue-rotate(40deg) contrast(1.2);transform:translate(-2px,1px)}
+  50%{filter:hue-rotate(-30deg) saturate(1.4);transform:translate(2px,-1px)}
+  75%{filter:invert(.05) hue-rotate(60deg);transform:translate(-1px,0)}
+  100%{filter:none;transform:translate(0,0)}
+}
+body.echo-shift{animation:echoShift .2s ease}
+@keyframes echoShift{0%{filter:none}50%{filter:hue-rotate(-15deg) contrast(1.1)}100%{filter:none}}
+
+@media (prefers-reduced-motion: reduce){
+  .tw-beat,.tw-echo,.tw-hint,.ghost-frag,body.glitch-burst,body.echo-shift{animation:none!important}
+  .tw-beat{opacity:1}
+}

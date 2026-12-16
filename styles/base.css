@@ -1,0 +1,53 @@
+/* ============ ECHO://QUERY — visual system ============ */
+:root{
+  --bg:#05070f; --bg2:#0a0e1a; --panel:#0c1220; --panel2:#10182a;
+  --line:#1b2740; --line2:#243352;
+  --ink:#cfe9ff; --ink-dim:#7c93b8; --ink-mute:#4a5d80;
+  --acc:#00ff9c; --acc2:#19d3ff; --warn:#ffb43b; --err:#ff4d6d; --hot:#ff5fa2;
+  --mono:'JetBrains Mono','Fira Code','SF Mono',Consolas,'Liberation Mono',monospace;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --glow:0 0 12px rgba(0,255,156,.35);
+}
+
+/* ============ ТЕМЫ ============
+   data-theme на <html>: "dark" (по умолчанию), "dim" (приглушённая).
+   Переменные переопределяются каскадом. */
+:root[data-theme="dim"]{
+  --bg:#0e1622; --bg2:#141d2c; --panel:#182238; --panel2:#1f2a44;
+  --line:#2c3a5a; --line2:#3a4a6e;
+  --ink:#eaf4ff; --ink-dim:#aebfd8; --ink-mute:#7d8fb0;
+  --acc:#22ffb0; --acc2:#3fd8ff; --warn:#ffc04a; --err:#ff6080; --hot:#ff6fae;
+  --glow:0 0 14px rgba(34,255,176,.4);
+}
+/* приглушённая тема — мягче scanlines/vignette */
+:root[data-theme="dim"] #scanlines{opacity:.34}
+:root[data-theme="dim"] #vignette{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.4) 100%)}
+
+/* —— dim: адаптировать хардкодные тёмные фоны панелей —— */
+:root[data-theme="dim"] #hud{background:linear-gradient(180deg,rgba(24,34,56,.9),rgba(20,29,44,.5))}
+:root[data-theme="dim"] #left{background:linear-gradient(180deg,rgba(24,34,56,.6),rgba(20,29,44,.3))}
+:root[data-theme="dim"] #dbview{background:rgba(0,0,0,.25)}
+:root[data-theme="dim"] #right{background:rgba(0,0,0,.15)}
+:root[data-theme="dim"] #res-body{background:rgba(0,0,0,.3)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+body{position:relative;font-size:15px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){body{font-size:14px}}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit;background:none;border:none;outline:none}
+::selection{background:rgba(0,255,156,.3)}
+
+/* layered backgrounds */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#scanlines{position:fixed;inset:0;z-index:60;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.18) 2px 3px);
+  mix-blend-mode:multiply;opacity:.5}
+#grain{position:fixed;inset:0;z-index:61;pointer-events:none;opacity:.07;mix-blend-mode:overlay}
+#vignette{position:fixed;inset:0;z-index:62;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.55) 100%)}
+#brightness{position:fixed;inset:0;z-index:300;pointer-events:none;background:#000;opacity:0;
+  transition:opacity .25s ease}
+
+#app{position:relative;z-index:5;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
